@@ -18,26 +18,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*') }}
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew || true
+      - name: Install Gradle 8.9
+        run: |
+          curl -sL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle.zip -d /opt
+          echo "/opt/gradle-8.9/bin" >> $GITHUB_PATH
 
       - name: Build Release APK
-        run: |
-          if [ -x ./gradlew ]; then
-            ./gradlew assembleRelease --no-daemon --stacktrace
-          else
-            curl -sL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
-            unzip -q /tmp/gradle.zip -d /tmp
-            /tmp/gradle-8.9/bin/gradle assembleRelease --no-daemon --stacktrace
-          fi
+        run: gradle assembleRelease --no-daemon --stacktrace
         env:
           KEYSTORE_PASSWORD: MinecraftBedrock2026!
           KEY_PASSWORD: MinecraftBedrock2026!
