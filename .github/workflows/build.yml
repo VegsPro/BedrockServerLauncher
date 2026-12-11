@@ -20,17 +20,18 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
 
       - name: Build Release APK
-        run: gradle assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
         env:
           KEYSTORE_PASSWORD: MinecraftBedrock2026!
           KEY_PASSWORD: MinecraftBedrock2026!
 
       - name: List outputs
-        run: find . -name "*.apk" 2>/dev/null || echo "No apk"
+        run: find . -name "*.apk" -ls 2>/dev/null || echo "No apk found"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
